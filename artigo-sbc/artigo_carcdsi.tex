@@ -15,13 +15,14 @@
 
 \author{David Rocha Alves\inst{1}, Vitor de Oliveira Rodrigues\inst{1}}
 
-\address{Tecnologia em Análise e Desenvolvimento de Sistemas -- 6º Módulo\\
+\address{Tecnologia em Análise e Desenvolvimento de Sistemas -- 6\textsuperscript{o} Módulo\\
 Instituto Federal de Educação, Ciência e Tecnologia de São Paulo (IFSP)\\
-Câmpus Caraguatatuba -- SP -- Brasil
-\email{\{david.alves, vitor.rodrigues\}@aluno.ifsp.edu.br}
+Câmpus Caraguatatuba -- SP -- Brasil\\
+Prontuários: CG3034356 (David Rocha Alves) e CG3028704 (Vitor de Oliveira Rodrigues)
 }
 
 \begin{document}
+\raggedbottom
 
 \maketitle
 
@@ -52,7 +53,7 @@ Diante desse cenário, este trabalho propõe e implementa um sistema inteligente
 
 Foi utilizado o \textit{Lending Club Dataset} (\texttt{loan.csv}), composto originalmente por 39.717 solicitações de empréstimo e 111 atributos. Para formular o problema de classificação binária supervisionada, foram removidos 1.140 registros com situação em andamento (\texttt{Current}), restando \textbf{38.577 empréstimos com desfecho consolidado}: 32.950 quitados (\texttt{Fully Paid}, classe 0, representando 85,41\%) e 5.627 inadimplidos (\texttt{Charged Off}, classe 1, representando 14,59\%), conforme ilustrado na Figura~\ref{fig:dist}.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=0.68\textwidth]{figuras/class_distribution.png}
     \caption{Distribuição da variável-alvo \texttt{loan\_status} nos 38.577 empréstimos consolidados.}
@@ -88,7 +89,7 @@ Em cenários desbalanceados, a curva \textit{Precision-Recall} (PR-AUC) oferece 
 
 A Tabela~\ref{tab:metrics} consolida os resultados da validação cruzada (5-\textit{fold}) e da avaliação no conjunto de teste cego (5.787 empréstimos).
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Desempenho comparativo dos modelos na validação cruzada (CV) e no conjunto de teste.}
 \label{tab:metrics}
@@ -114,21 +115,21 @@ Os resultados evidenciam a consistência entre a validação cruzada e o teste c
 
 As Figuras~\ref{fig:roc_pr}, \ref{fig:cm} e \ref{fig:comp} apresentam, respectivamente, as curvas ROC e Precision-Recall, as matrizes de confusão ajustadas por limiar ótimo e o comparativo visual das métricas no teste.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{figuras/roc_pr_curves.png}
     \caption{Curvas ROC e Precision-Recall dos quatro modelos no conjunto de teste.}
     \label{fig:roc_pr}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=0.82\textwidth]{figuras/confusion_matrices.png}
     \caption{Matrizes de confusão no conjunto de teste com limiar otimizado na validação.}
     \label{fig:cm}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=0.85\textwidth]{figuras/model_comparison.png}
     \caption{Comparativo das métricas ROC-AUC, PR-AUC, F1-Score, Recall e KS por modelo.}
@@ -146,7 +147,7 @@ Para superar a opacidade de escores puramente numéricos, aplicou-se a análise 
     \item \textbf{Consultas de crédito nos últimos 6 meses (\texttt{inq\_last\_6mths}):} $|\text{SHAP}| = 0,1245$.
 \end{enumerate}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=0.88\textwidth]{figuras/shap_summary.png}
     \caption{Importância global das 12 principais variáveis via SHAP para a classe \texttt{Charged Off}.}
