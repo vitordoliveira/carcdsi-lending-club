@@ -6,4 +6,4 @@ Disciplina: Ciência de Dados e Sistemas Inteligentes (CARCDSI)
 Curso: Tecnologia em Análise e Desenvolvimento de Sistemas - 6° Módulo (IFSP Câmpus Caraguatatuba)
 
 Repositório GitHub (público):
-https://github.com/vitinzor/carcdsi-lending-club
+https://github.com/vitordoliveira/carcdsi-lending-club
