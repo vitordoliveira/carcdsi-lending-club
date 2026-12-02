@@ -1,0 +1,169 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{float}
+
+\sloppy
+
+\title{Sistema Inteligente para Análise Preditiva de Risco de Crédito Integrando Machine Learning, Explicabilidade SHAP e Modelo de Linguagem Local}
+
+\author{David Rocha Alves\inst{1}, Vitor de Oliveira Rodrigues\inst{1}}
+
+\address{Tecnologia em Análise e Desenvolvimento de Sistemas -- 6º Módulo\\
+Instituto Federal de Educação, Ciência e Tecnologia de São Paulo (IFSP)\\
+Câmpus Caraguatatuba -- SP -- Brasil
+\email{\{david.alves, vitor.rodrigues\}@aluno.ifsp.edu.br}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Credit risk assessment is a central challenge for financial institutions and peer-to-peer (P2P) lending platforms, where misclassifying defaulting borrowers leads to direct capital losses. This paper presents an intelligent credit risk prediction system developed in Python using the real-world Lending Club Dataset (39,717 records; 38,577 finalized loans). The pipeline enforces strict data leakage prevention by removing 14 post-origination variables and engineers domain-specific financial ratios. Four supervised classification models---Logistic Regression, Decision Tree, Random Forest, and XGBoost---are evaluated under stratified 5-fold cross-validation and an unseen holdout test set using metrics tailored to class imbalance (14.59\% default rate), including PR-AUC, ROC-AUC, F1-Score, Recall, Precision, KS statistic, and Log-Loss. Experimental results show that Logistic Regression (PR-AUC = 0.2880, F1 = 0.3596, ROC-AUC = 0.7054) and XGBoost (ROC-AUC = 0.7058, PR-AUC = 0.2870, Recall = 0.5853) achieve the strongest overall discrimination. Finally, global and local SHAP explanations are combined with a local open-weight Large Language Model (\textit{Qwen2.5-0.5B-Instruct}) to automatically translate numerical predictions into natural-language credit justifications.
+\end{abstract}
+
+\begin{resumo}
+A avaliação de risco de crédito é um desafio central para instituições financeiras e plataformas de empréstimo \textit{peer-to-peer} (P2P), nas quais a aprovação de solicitantes inadimplentes acarreta perdas diretas de capital. Este artigo apresenta um sistema inteligente de análise preditiva de risco de crédito desenvolvido em Python sobre o \textit{Lending Club Dataset} (39.717 registros; 38.577 empréstimos consolidados). O \textit{pipeline} aplica prevenção rigorosa de vazamento de dados (\textit{data leakage}), removendo 14 atributos pós-concessão e derivando indicadores financeiros pré-concessão. Quatro modelos supervisionados --- Regressão Logística, Árvore de Decisão, Random Forest e XGBoost --- são comparados por validação cruzada estratificada (5-\textit{fold}) e conjunto de teste cego, empregando métricas adequadas ao desbalanceamento de classes (14,59\% de inadimplência): PR-AUC, ROC-AUC, F1-Score, Recall, Precisão, estatística KS e Log-Loss. Nos experimentos, a Regressão Logística (PR-AUC = 0,2880; F1 = 0,3596; ROC-AUC = 0,7054) e o XGBoost (ROC-AUC = 0,7058; PR-AUC = 0,2870; Recall = 0,5853) apresentaram os melhores resultados. Por fim, valores SHAP globais e locais são integrados a um \textit{Large Language Model} (LLM) local (\textit{Qwen2.5-0.5B-Instruct}) para traduzir as predições em pareceres técnicos em língua portuguesa.
+\end{resumo}
+
+\section{Introdução}
+
+A concessão de crédito envolve o equilíbrio contínuo entre a expansão da carteira de empréstimos e a contenção da inadimplência. No segmento de empréstimos \textit{peer-to-peer} (P2P), plataformas digitais conectam diretamente tomadores e investidores, elevando a necessidade de modelos estatísticos e de aprendizado de máquina capazes de estimar com precisão a probabilidade de inadimplência (\textit{default}) a partir de informações cadastrais e financeiras disponíveis no momento da solicitação \cite{emekter2015evaluating}.
+
+Entretanto, sistemas puramente baseados em escores numéricos enfrentam duas barreiras práticas recorrentes: (i) o risco de avaliação enviesada quando conjuntos de dados desbalanceados são analisados apenas por acurácia ou quando variáveis pós-concessão permanecem no treinamento (\textit{data leakage}); e (ii) a baixa transparência das decisões de modelos complexos para analistas humanos e reguladores.
+
+Diante desse cenário, este trabalho propõe e implementa um sistema inteligente completo em Python, desenvolvido no âmbito da disciplina Ciência de Dados e Sistemas Inteligentes (CARCDSI), integrando três pilares:
+\begin{enumerate}
+    \item \textbf{Pré-processamento rigoroso} do \textit{Lending Club Dataset}, com filtragem da variável-alvo \texttt{loan\_status} (\textit{Fully Paid} vs. \textit{Charged Off}), eliminação explícita de variáveis pós-concessão e engenharia de atributos financeiros;
+    \item \textbf{Avaliação comparativa de quatro modelos de Machine Learning} (Regressão Logística, Árvore de Decisão, Random Forest e XGBoost) com métricas orientadas a dados desbalanceados;
+    \item \textbf{Explicabilidade e geração de pareceres em linguagem natural}, combinando valores SHAP (\textit{SHapley Additive exPlanations}) \cite{lundberg2017shap} com um modelo de linguagem local de pesos abertos (\textit{Qwen2.5-0.5B-Instruct}) \cite{qwen2024qwen25}, executado integralmente em CPU sem dependência de chaves de API externas.
+\end{enumerate}
+
+\section{Metodologia e Arquitetura do Sistema}
+
+\subsection{Conjunto de Dados e Prevenção de \textit{Data Leakage}}
+
+Foi utilizado o \textit{Lending Club Dataset} (\texttt{loan.csv}), composto originalmente por 39.717 solicitações de empréstimo e 111 atributos. Para formular o problema de classificação binária supervisionada, foram removidos 1.140 registros com situação em andamento (\texttt{Current}), restando \textbf{38.577 empréstimos com desfecho consolidado}: 32.950 quitados (\texttt{Fully Paid}, classe 0, representando 85,41\%) e 5.627 inadimplidos (\texttt{Charged Off}, classe 1, representando 14,59\%), conforme ilustrado na Figura~\ref{fig:dist}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{figuras/class_distribution.png}
+    \caption{Distribuição da variável-alvo \texttt{loan\_status} nos 38.577 empréstimos consolidados.}
+    \label{fig:dist}
+\end{figure}
+
+Para evitar vazamento de dados (\textit{data leakage}), foram removidas explicitamente 14 colunas geradas apenas após a aprovação ou durante a vigência do contrato: \texttt{funded\_amnt}, \texttt{funded\_amnt\_inv}, \texttt{out\_prncp}, \texttt{out\_prncp\_inv}, \texttt{total\_pymnt}, \texttt{total\_pymnt\_inv}, \texttt{total\_rec\_prncp}, \texttt{total\_rec\_int}, \texttt{total\_rec\_late\_fee}, \texttt{recoveries}, \texttt{collection\_recovery\_fee}, \texttt{last\_pymnt\_d}, \texttt{last\_pymnt\_amnt} e \texttt{last\_credit\_pull\_d}.
+
+\subsection{Engenharia de Atributos e Pré-processamento}
+
+A partir dos dados disponíveis exclusivamente no ato da solicitação, foram selecionados e construídos 21 atributos numéricos e 3 categóricos:
+\begin{itemize}
+    \item \textbf{Conversões e ordinais:} extração numérica do prazo (\texttt{term\_months}: 36 ou 60 meses), taxas percentuais (\texttt{int\_rate\_num}, \texttt{revol\_util\_num}), tempo de emprego (\texttt{emp\_length\_years}), tempo de histórico de crédito em anos (\texttt{credit\_history\_years}) e codificação ordinal de \texttt{grade} (1 a 7) e \texttt{sub\_grade} (1 a 35).
+    \item \textbf{Indicadores financeiros derivados:} razão empréstimo/renda anual (\texttt{loan\_to\_income}), comprometimento da renda mensal pela parcela (\texttt{installment\_to\_monthly\_inc}) e proporção de contas de crédito ativas (\texttt{open\_acc\_ratio}).
+    \item \textbf{Transformações em \textit{pipeline}:} imputação pela mediana (numéricas) e moda (categóricas), \textit{One-Hot Encoding} para \texttt{home\_ownership}, \texttt{verification\_status} e \texttt{purpose}, e padronização (\texttt{StandardScaler}) aplicada à Regressão Logística \cite{pedregosa2011scikit}.
+\end{itemize}
+
+\subsection{Modelos, Validação e Métricas}
+
+Os 38.577 registros foram divididos de forma estratificada em treino (27.002 registros; 70\%), validação (5.788 registros; 15\%, utilizada exclusivamente para calibração do limiar ótimo de F1-Score) e teste cego (5.787 registros; 15\%). Adicionalmente, aplicou-se validação cruzada estratificada \textit{5-fold} (\texttt{StratifiedKFold}) sobre o conjunto de treino.
+
+Foram comparados quatro classificadores com compensação de desbalanceamento (\texttt{class\_weight='balanced'} ou \texttt{scale\_pos\_weight} $= 5,86$):
+\begin{enumerate}
+    \item \textbf{Regressão Logística:} \textit{baseline} linear probabilístico com regularização L2 ($C=0,5$);
+    \item \textbf{Árvore de Decisão:} modelo baseado em regras (\texttt{max\_depth=6}, \texttt{min\_samples\_leaf=50});
+    \item \textbf{Random Forest} \cite{breiman2001random}: \textit{ensemble} por \textit{bagging} (250 árvores, \texttt{max\_depth=10});
+    \item \textbf{XGBoost} \cite{chen2016xgboost}: \textit{gradient boosting} regularizado (250 estimadores, \texttt{learning\_rate=0,05}, \texttt{max\_depth=4}).
+\end{enumerate}
+
+Em cenários desbalanceados, a curva \textit{Precision-Recall} (PR-AUC) oferece avaliação mais informativa sobre a classe minoritária do que a acurácia isolada \cite{saito2015precision}. Assim, o protocolo avalia conjuntamente \textbf{PR-AUC}, \textbf{ROC-AUC}, \textbf{F1-Score}, \textbf{Recall}, \textbf{Precisão}, \textbf{Acurácia}, \textbf{Estatística KS} e \textbf{Log-Loss}, adotando PR-AUC (com desempate por ROC-AUC) como critério principal de seleção.
+
+\section{Experimentos e Análise dos Resultados}
+
+A Tabela~\ref{tab:metrics} consolida os resultados da validação cruzada (5-\textit{fold}) e da avaliação no conjunto de teste cego (5.787 empréstimos).
+
+\begin{table}[H]
+\centering
+\caption{Desempenho comparativo dos modelos na validação cruzada (CV) e no conjunto de teste.}
+\label{tab:metrics}
+\scriptsize
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Modelo} & \textbf{CV ROC} & \textbf{CV PR} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{F1} & \textbf{Recall} & \textbf{Prec.} & \textbf{KS} & \textbf{LogLoss} \\
+\midrule
+\textbf{Logistic Regression} & 0,7076 & \textbf{0,2984} & 0,7054 & \textbf{0,2880} & \textbf{0,3596} & 0,5652 & \textbf{0,2637} & 0,3063 & 0,6174 \\
+Decision Tree       & 0,6774 & 0,2519 & 0,6763 & 0,2493 & 0,3287 & 0,4787 & 0,2503 & 0,2721 & 0,6302 \\
+Random Forest       & 0,7035 & 0,2878 & 0,7027 & 0,2868 & 0,3487 & 0,5379 & 0,2580 & \textbf{0,3070} & \textbf{0,5714} \\
+XGBoost             & \textbf{0,7093} & 0,2972 & \textbf{0,7058} & 0,2870 & 0,3499 & \textbf{0,5853} & 0,2495 & 0,2980 & 0,5879 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os resultados evidenciam a consistência entre a validação cruzada e o teste cego, indicando ausência de sobreajuste severo. Três achados principais merecem destaque:
+\begin{itemize}
+    \item \textbf{Competitividade da Regressão Logística com engenharia de atributos:} a Regressão Logística obteve a maior PR-AUC (0,2880, quase o dobro do \textit{baseline} aleatório de 0,1459), maior F1-Score (0,3596) e maior Precisão (0,2637), sendo selecionada como modelo campeão pelo critério principal.
+    \item \textbf{Força discriminativa do XGBoost e calibração do Random Forest:} o XGBoost atingiu a maior ROC-AUC (0,7058) e o maior Recall (0,5853, identificando 494 dos 844 inadimplentes no conjunto de teste), enquanto o Random Forest apresentou a melhor calibração probabilística (Log-Loss = 0,5714) e maior separação KS (0,3070).
+    \item \textbf{Insuficiência da acurácia isolada:} a Árvore de Decisão obteve a maior acurácia nominal (0,7149), porém apresentou o pior poder discriminativo global (ROC-AUC = 0,6763; PR-AUC = 0,2493; Recall = 0,4787), confirmando a necessidade de métricas sensíveis à classe minoritária.
+\end{itemize}
+
+As Figuras~\ref{fig:roc_pr}, \ref{fig:cm} e \ref{fig:comp} apresentam, respectivamente, as curvas ROC e Precision-Recall, as matrizes de confusão ajustadas por limiar ótimo e o comparativo visual das métricas no teste.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figuras/roc_pr_curves.png}
+    \caption{Curvas ROC e Precision-Recall dos quatro modelos no conjunto de teste.}
+    \label{fig:roc_pr}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figuras/confusion_matrices.png}
+    \caption{Matrizes de confusão no conjunto de teste com limiar otimizado na validação.}
+    \label{fig:cm}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figuras/model_comparison.png}
+    \caption{Comparativo das métricas ROC-AUC, PR-AUC, F1-Score, Recall e KS por modelo.}
+    \label{fig:comp}
+\end{figure}
+
+\section{Explicabilidade com SHAP e Integração com LLM Local}
+
+Para superar a opacidade de escores puramente numéricos, aplicou-se a análise SHAP sobre o modelo campeão em uma amostra de 1.000 contratos do conjunto de teste (Figura~\ref{fig:shap}). Os cinco atributos de maior impacto médio absoluto ($|\text{SHAP}|$) foram:
+\begin{enumerate}
+    \item \textbf{Taxa de juros (\texttt{int\_rate\_num}):} $|\text{SHAP}| = 0,4666$;
+    \item \textbf{Razão empréstimo/renda anual (\texttt{loan\_to\_income}):} $|\text{SHAP}| = 0,3431$ (validando o ganho da engenharia de atributos);
+    \item \textbf{Valor do empréstimo (\texttt{loan\_amnt}):} $|\text{SHAP}| = 0,1843$;
+    \item \textbf{Prazo em meses (\texttt{term\_months}):} $|\text{SHAP}| = 0,1788$;
+    \item \textbf{Consultas de crédito nos últimos 6 meses (\texttt{inq\_last\_6mths}):} $|\text{SHAP}| = 0,1245$.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{figuras/shap_summary.png}
+    \caption{Importância global das 12 principais variáveis via SHAP para a classe \texttt{Charged Off}.}
+    \label{fig:shap}
+\end{figure}
+
+Na camada de comunicação inteligente, os cinco fatores SHAP locais mais influentes de cada solicitante, juntamente com sua probabilidade estimada de inadimplência e faixa de risco (Baixo: $<35\%$; Moderado: $35\%$--$60\%$; Alto: $\ge 60\%$), são estruturados em um \textit{prompt} técnico enviado ao modelo de linguagem local \textbf{Qwen2.5-0.5B-Instruct} via biblioteca \texttt{transformers} (PyTorch em CPU).
+
+O módulo foi testado em três perfis representativos do conjunto de teste (Baixo Risco: 21,76\%; Risco Moderado: 45,73\%; Alto Risco: 78,19\%), executando integralmente de forma local sem envio de dados financeiros sensíveis a servidores externos. Como observação crítica, constatou-se que modelos ultracompactos (0,5 bilhão de parâmetros) oferecem baixa latência em CPU, mas podem ocasionalmente apresentar imprecisões de interpretação de sinais ou truncamento de texto, evidenciando que a adoção de modelos maiores quantizados (ex.: 3B a 7B parâmetros) ou validação estruturada de saída representa uma evolução natural para ambiente produtivo.
+
+\section{Considerações Finais}
+
+Este trabalho demonstrou o desenvolvimento completo de um sistema inteligente para análise de risco de crédito sobre o \textit{Lending Club Dataset}, integrando pré-processamento sem \textit{data leakage}, modelagem supervisionada comparativa, explicabilidade SHAP e geração de pareceres por LLM local em Python.
+
+Os experimentos comprovaram que a engenharia de atributos (como \texttt{loan\_to\_income}) aliada ao tratamento adequado do desbalanceamento permite que modelos interpretáveis como a Regressão Logística alcancem desempenho competitivo frente a \textit{ensembles} como XGBoost e Random Forest (ROC-AUC $\approx 0,706$ e PR-AUC $\approx 0,288$). Como trabalhos futuros, propõe-se a avaliação de calibração isotônica de probabilidades, ajuste de limiar baseado em matriz de custo financeiro explícita e integração com LLMs quantizados de maior capacidade de raciocínio.
+
+\bibliographystyle{sbc}
+\bibliography{referencias}
+
+\end{document}

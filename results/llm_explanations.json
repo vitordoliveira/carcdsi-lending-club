@@ -1,0 +1,149 @@
+[
+  {
+    "profile_case": "Baixo Risco",
+    "risk_tier": "Baixo Risco",
+    "default_probability": 0.2176,
+    "threshold": 0.5298,
+    "real_outcome": "Fully Paid",
+    "applicant": {
+      "loan_amnt": 8775.0,
+      "term_months": 36.0,
+      "int_rate_num": 8.49,
+      "annual_inc": 168000.0,
+      "dti": 6.39,
+      "purpose": "home_improvement",
+      "grade_num": 1.0
+    },
+    "top_shap_factors": [
+      {
+        "feature": "int_rate_num",
+        "label_pt": "Taxa de juros (%)",
+        "shap_value": -0.4521,
+        "direction": "reduz o risco"
+      },
+      {
+        "feature": "loan_to_income",
+        "label_pt": "Razão empréstimo/renda anual",
+        "shap_value": -0.4322,
+        "direction": "reduz o risco"
+      },
+      {
+        "feature": "purpose_home_improvement",
+        "label_pt": "Finalidade: home_improvement",
+        "shap_value": -0.1325,
+        "direction": "reduz o risco"
+      },
+      {
+        "feature": "inq_last_6mths",
+        "label_pt": "Consultas de crédito (6 meses)",
+        "shap_value": -0.1219,
+        "direction": "reduz o risco"
+      },
+      {
+        "feature": "term_months",
+        "label_pt": "Prazo (meses)",
+        "shap_value": -0.1145,
+        "direction": "reduz o risco"
+      }
+    ],
+    "llm_explanation": "O modelo de Machine Learning foi usado para prever a probabilidade de inadimplência dos clientes solicitantes, identificando uma taxa de inadimplência estimada de 21.76%. Essa taxa é considerada baixa, indicando uma menor chance de inadimplência no futuro. \n\nA análise de fatores SHAP revelou que as taxas de juros e a razão empréstimo/renda anual são os fatores mais prejudiciais ao risco de inadimplência. As taxas de juros têm um impacto negativo de 0.4521, reduzindo significativamente o risco de inadimplência. O valor da razão empréstimo/renda anual também tem um impacto positivo de -0.4322, contribuindo para a redução do risco. Além disso, a finalidade do empréstimo (home_improvement) também tem um impacto positivo de -0."
+  },
+  {
+    "profile_case": "Risco Moderado",
+    "risk_tier": "Risco Moderado",
+    "default_probability": 0.4573,
+    "threshold": 0.5298,
+    "real_outcome": "Fully Paid",
+    "applicant": {
+      "loan_amnt": 15000.0,
+      "term_months": 36.0,
+      "int_rate_num": 17.27,
+      "annual_inc": 90000.0,
+      "dti": 5.84,
+      "purpose": "credit_card",
+      "grade_num": 4.0
+    },
+    "top_shap_factors": [
+      {
+        "feature": "int_rate_num",
+        "label_pt": "Taxa de juros (%)",
+        "shap_value": 0.9162,
+        "direction": "aumenta o risco"
+      },
+      {
+        "feature": "purpose_credit_card",
+        "label_pt": "Finalidade: credit_card",
+        "shap_value": -0.368,
+        "direction": "reduz o risco"
+      },
+      {
+        "feature": "grade_num",
+        "label_pt": "Classificação de risco (Grade)",
+        "shap_value": -0.1306,
+        "direction": "reduz o risco"
+      },
+      {
+        "feature": "loan_amnt",
+        "label_pt": "Valor do empréstimo",
+        "shap_value": -0.1215,
+        "direction": "reduz o risco"
+      },
+      {
+        "feature": "term_months",
+        "label_pt": "Prazo (meses)",
+        "shap_value": -0.1145,
+        "direction": "reduz o risco"
+      }
+    ],
+    "llm_explanation": "O modelo de Machine Learning foi usado para prever a probabilidade de inadimplência no solicitante, identificando uma taxa de juros significativamente maior que o limite permitido (17.27% vs 90%). Essa alta taxa de juros pode levar ao aumento da probabilidade de inadimplência, tornando o risco alto.\n\nA análise dos fatores SHAP revelou que a taxa de juros é o principal fator de risco. O aumento na taxa de juros aumenta significativamente o risco de inadimplência, reduzindo assim a probabilidade de acreditar no empréstimo. Além disso, a finalidade do empréstimo também afeta o risco, com a classificação de risco sendo negativa, indicando que o empréstimo não está adequado para a situação financeira do cliente.\n\nCom base nesses resultados, a recomendação prática é a aprovação do empréstimo com um limiar de 0"
+  },
+  {
+    "profile_case": "Alto Risco",
+    "risk_tier": "Alto Risco",
+    "default_probability": 0.7819,
+    "threshold": 0.5298,
+    "real_outcome": "Fully Paid",
+    "applicant": {
+      "loan_amnt": 12000.0,
+      "term_months": 60.0,
+      "int_rate_num": 15.57,
+      "annual_inc": 45000.0,
+      "dti": 12.05,
+      "purpose": "small_business",
+      "grade_num": 4.0
+    },
+    "top_shap_factors": [
+      {
+        "feature": "purpose_small_business",
+        "label_pt": "Finalidade: small_business",
+        "shap_value": 0.6845,
+        "direction": "aumenta o risco"
+      },
+      {
+        "feature": "int_rate_num",
+        "label_pt": "Taxa de juros (%)",
+        "shap_value": 0.6513,
+        "direction": "aumenta o risco"
+      },
+      {
+        "feature": "term_months",
+        "label_pt": "Prazo (meses)",
+        "shap_value": 0.3627,
+        "direction": "aumenta o risco"
+      },
+      {
+        "feature": "loan_to_income",
+        "label_pt": "Razão empréstimo/renda anual",
+        "shap_value": 0.3602,
+        "direction": "aumenta o risco"
+      },
+      {
+        "feature": "grade_num",
+        "label_pt": "Classificação de risco (Grade)",
+        "shap_value": -0.1306,
+        "direction": "reduz o risco"
+      }
+    ],
+    "llm_explanation": "O modelo de Machine Learning foi usado para prever a probabilidade de inadimplência dos clientes solicitados, com base no valor solicitado, prazo, taxa de juros, renda anual e finalidade. A análise mostrou que há uma alta probabilidade de inadimplência (78.19%) e que o risco é alto (Razão empréstimo/renda anual = 0.3602).\n\nCom base nos principais fatores SHAP (Shapley Additive Personal Model), podemos observar que:\n\n1. **Finalidade**: O cliente está em fase de pequena empresa, o que pode levar a maior chance de inadimplência.\n2. **Taxa de Juros**: A taxa de juros é baixa, o que pode aumentar o risco de inadimplência.\n3. **Prazo**: O prazo é longo, o que pode aumentar o risco de inadimplência.\n4. **Razão emprést"
+  }
+]

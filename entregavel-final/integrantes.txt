@@ -1,0 +1,9 @@
+Integrantes da Dupla:
+David Rocha Alves - CG3034356
+Vitor de Oliveira Rodrigues - CG3028704
+
+Disciplina: Ciência de Dados e Sistemas Inteligentes (CARCDSI)
+Curso: Tecnologia em Análise e Desenvolvimento de Sistemas - 6° Módulo (IFSP Câmpus Caraguatatuba)
+
+Repositório GitHub (público):
+https://github.com/vitinzor/carcdsi-lending-club

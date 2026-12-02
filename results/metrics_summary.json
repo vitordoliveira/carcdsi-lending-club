@@ -1,0 +1,211 @@
+{
+  "dataset_stats": {
+    "total_raw_rows": 39717,
+    "total_raw_cols": 111,
+    "filtered_rows": 38577,
+    "removed_current_rows": 1140,
+    "fully_paid_count": 32950,
+    "charged_off_count": 5627,
+    "default_rate": 0.14586411592399617,
+    "leakage_columns_removed": [
+      "funded_amnt",
+      "funded_amnt_inv",
+      "out_prncp",
+      "out_prncp_inv",
+      "total_pymnt",
+      "total_pymnt_inv",
+      "total_rec_prncp",
+      "total_rec_int",
+      "total_rec_late_fee",
+      "recoveries",
+      "collection_recovery_fee",
+      "last_pymnt_d",
+      "last_pymnt_amnt",
+      "last_credit_pull_d"
+    ],
+    "selected_numeric_features": 21,
+    "selected_categorical_features": 3
+  },
+  "split_sizes": {
+    "train": 27002,
+    "val": 5788,
+    "test": 5787
+  },
+  "cv_results": {
+    "Logistic Regression": {
+      "cv_roc_auc_mean": 0.7076,
+      "cv_roc_auc_std": 0.0103,
+      "cv_pr_auc_mean": 0.2984,
+      "cv_pr_auc_std": 0.0114
+    },
+    "Decision Tree": {
+      "cv_roc_auc_mean": 0.6774,
+      "cv_roc_auc_std": 0.0084,
+      "cv_pr_auc_mean": 0.2519,
+      "cv_pr_auc_std": 0.0112
+    },
+    "Random Forest": {
+      "cv_roc_auc_mean": 0.7035,
+      "cv_roc_auc_std": 0.0088,
+      "cv_pr_auc_mean": 0.2878,
+      "cv_pr_auc_std": 0.0071
+    },
+    "XGBoost": {
+      "cv_roc_auc_mean": 0.7093,
+      "cv_roc_auc_std": 0.0108,
+      "cv_pr_auc_mean": 0.2972,
+      "cv_pr_auc_std": 0.0117
+    }
+  },
+  "test_metrics": {
+    "Logistic Regression": {
+      "threshold": 0.5298,
+      "accuracy": 0.7064,
+      "precision": 0.2637,
+      "recall": 0.5652,
+      "f1_score": 0.3596,
+      "roc_auc": 0.7054,
+      "pr_auc": 0.288,
+      "log_loss": 0.6174,
+      "ks_statistic": 0.3063,
+      "confusion_matrix": {
+        "tn": 3611,
+        "fp": 1332,
+        "fn": 367,
+        "tp": 477
+      },
+      "val_best_f1": 0.3515,
+      "cv_roc_auc_mean": 0.7076,
+      "cv_pr_auc_mean": 0.2984,
+      "train_time_sec": 5.04
+    },
+    "Decision Tree": {
+      "threshold": 0.5533,
+      "accuracy": 0.7149,
+      "precision": 0.2503,
+      "recall": 0.4787,
+      "f1_score": 0.3287,
+      "roc_auc": 0.6763,
+      "pr_auc": 0.2493,
+      "log_loss": 0.6302,
+      "ks_statistic": 0.2721,
+      "confusion_matrix": {
+        "tn": 3733,
+        "fp": 1210,
+        "fn": 440,
+        "tp": 404
+      },
+      "val_best_f1": 0.3363,
+      "cv_roc_auc_mean": 0.6774,
+      "cv_pr_auc_mean": 0.2519,
+      "train_time_sec": 4.98
+    },
+    "Random Forest": {
+      "threshold": 0.5019,
+      "accuracy": 0.7069,
+      "precision": 0.258,
+      "recall": 0.5379,
+      "f1_score": 0.3487,
+      "roc_auc": 0.7027,
+      "pr_auc": 0.2868,
+      "log_loss": 0.5714,
+      "ks_statistic": 0.307,
+      "confusion_matrix": {
+        "tn": 3637,
+        "fp": 1306,
+        "fn": 390,
+        "tp": 454
+      },
+      "val_best_f1": 0.3441,
+      "cv_roc_auc_mean": 0.7035,
+      "cv_pr_auc_mean": 0.2878,
+      "train_time_sec": 10.08
+    },
+    "XGBoost": {
+      "threshold": 0.5053,
+      "accuracy": 0.6827,
+      "precision": 0.2495,
+      "recall": 0.5853,
+      "f1_score": 0.3499,
+      "roc_auc": 0.7058,
+      "pr_auc": 0.287,
+      "log_loss": 0.5879,
+      "ks_statistic": 0.298,
+      "confusion_matrix": {
+        "tn": 3457,
+        "fp": 1486,
+        "fn": 350,
+        "tp": 494
+      },
+      "val_best_f1": 0.3497,
+      "cv_roc_auc_mean": 0.7093,
+      "cv_pr_auc_mean": 0.2972,
+      "train_time_sec": 2.24
+    }
+  },
+  "champion_model": "Logistic Regression",
+  "top_global_shap_features": [
+    {
+      "feature": "int_rate_num",
+      "label_pt": "Taxa de juros (%)",
+      "mean_abs_shap": 0.4666
+    },
+    {
+      "feature": "loan_to_income",
+      "label_pt": "Razão empréstimo/renda anual",
+      "mean_abs_shap": 0.3431
+    },
+    {
+      "feature": "loan_amnt",
+      "label_pt": "Valor do empréstimo",
+      "mean_abs_shap": 0.1843
+    },
+    {
+      "feature": "term_months",
+      "label_pt": "Prazo (meses)",
+      "mean_abs_shap": 0.1788
+    },
+    {
+      "feature": "inq_last_6mths",
+      "label_pt": "Consultas de crédito (6 meses)",
+      "mean_abs_shap": 0.1245
+    },
+    {
+      "feature": "revol_util_num",
+      "label_pt": "Utilização de crédito rotativo (%)",
+      "mean_abs_shap": 0.105
+    },
+    {
+      "feature": "purpose_credit_card",
+      "label_pt": "Finalidade: credit_card",
+      "mean_abs_shap": 0.0925
+    },
+    {
+      "feature": "purpose_debt_consolidation",
+      "label_pt": "Finalidade: debt_consolidation",
+      "mean_abs_shap": 0.0917
+    },
+    {
+      "feature": "installment_to_monthly_inc",
+      "label_pt": "Comprometimento da renda mensal",
+      "mean_abs_shap": 0.0912
+    },
+    {
+      "feature": "grade_num",
+      "label_pt": "Classificação de risco (Grade)",
+      "mean_abs_shap": 0.0895
+    },
+    {
+      "feature": "open_acc_ratio",
+      "label_pt": "Proporção de contas ativas",
+      "mean_abs_shap": 0.0634
+    },
+    {
+      "feature": "purpose_small_business",
+      "label_pt": "Finalidade: small_business",
+      "mean_abs_shap": 0.0574
+    }
+  ],
+  "llm_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "total_runtime_sec": 120.57
+}

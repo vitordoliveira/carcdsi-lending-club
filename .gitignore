@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# Arquivos pesados / temporários locais
+data/*.csv
+results/models/*.joblib
+entregavel-final/audio_work/
+entregavel-final/*.mp4
+entregavel-final/*.zip
+entregavel-final/guia_relato_ia.md
+entregavel-final/roteiro_*.md
+entregavel-final/Relato_Utilizacao_IA_Modelo_IFSP.html
+entregavel-2/
+scripts/
